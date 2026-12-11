@@ -11,6 +11,7 @@ woo-tet-free-shipping-progress-bar/
 ├── assets/
 │   ├── progress-bar.css                 # Static styles using CSS custom properties
 │   └── ttrp-admin.css                   # Shared TTRP admin design system (enqueued on settings page only)
+├── tests/                           # php tests/run.php (loads the plugin with WP/WC stand-ins); CI .github/workflows/tests.yml
 └── languages/
     ├── free-shipping-progress-bar.pot   # Translation template
     ├── free-shipping-progress-bar-el.po # Greek (source)
@@ -22,7 +23,7 @@ No build step, no composer, no node_modules.
 ## How it works
 
 **Threshold detection** (`ttrp_free_shipping_threshold`)
-Iterates every WooCommerce shipping zone (including zone 0 / Rest of the World), collects `free_shipping` methods that have a `min_amount` requirement, and returns the lowest threshold found. Result is cached per-request via a `static` variable.
+Iterates every WooCommerce shipping zone (the pure part is `ttrp_thresholds_from_zones()`) (including zone 0 / Rest of the World), collects `free_shipping` methods that have a `min_amount` requirement, and returns the lowest threshold found. Result is cached per-request via a `static` variable.
 
 **Rendering** (`ttrp_render_shipping_progress_bar`)
 Compares `WC()->cart->get_displayed_subtotal()` against the threshold, builds a percentage, and outputs the progress bar HTML. `get_displayed_subtotal()` is used (not `get_subtotal()`) so the value matches the tax-inclusive total the customer sees on tax-inclusive stores. Messages and colors come from settings (`ttrp_setting()`), with hardcoded English defaults as fallback.
@@ -84,4 +85,4 @@ Proposals from a suite-wide review, **not yet approved or scheduled** — discus
 2. **Free-shipping coupons** — show "qualified" when a coupon grants free shipping.
 3. **Product suggestions** to close the gap ("add one of these").
 4. **More placements** — product pages and checkout.
-- **Tests + CI (suite item S1)** — port the zero-dependency runner (`tests/run.php`, `tests/stubs.php`) and `.github/workflows/tests.yml` (PHP lint + tests on 7.4 / 8.1 / 8.2) from `woo-tet-acs-tracking`. Extract pure logic into testable functions first; aim for 10–20 tests on the decisions that matter.
+- ~~Tests + CI (suite item S1)~~ — shipped in 1.4.3.

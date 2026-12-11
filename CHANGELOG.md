@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.4.3] - 2026-12-11
+
+### Added
+- Automated tests (`php tests/run.php`, 40 checks): threshold detection (minimum amount / either / both, coupon-only and disabled methods ignored, lowest across zones including "Rest of the world"), the bar (remaining amount, fill width, qualified state, custom message, block injection), setting fallbacks, where the bar is hooked for each placement setting, and the derived colours. GitHub Actions runs them with a PHP lint on PHP 7.4 / 8.2 / 8.4.
+
+### Changed
+- Threshold detection is split into `ttrp_thresholds_from_zones()` so it can be tested; same result.
+
+---
+
 ## [1.4.2] - 2026-12-08
 
 ### Changed
