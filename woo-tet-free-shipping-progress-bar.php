@@ -3,7 +3,7 @@
  * Plugin Name:       Free Shipping Progress Bar for WooCommerce
  * Plugin URI:        https://github.com/tetterip/woo-tet-free-shipping-progress-bar
  * Description:       Displays a progress bar showing how much more a customer needs to spend to qualify for free shipping. Compatible with Elementor Pro Menu Cart, WooCommerce mini cart, cart page, and block cart.
- * Version:           1.4.2
+ * Version:           1.4.3
  * Author:            Michalis Tetteris
  * Author URI:        https://ttrp.gr
  * License:           GPL-2.0-or-later
@@ -425,17 +425,14 @@ function ttrp_enqueue_styles() {
 // Free shipping threshold detection
 // ---------------------------------------------------------------------------
 
-function ttrp_free_shipping_threshold() {
-    static $cached_threshold = null;
-    if ( $cached_threshold !== null ) {
-        return $cached_threshold;
-    }
-
+/**
+ * Minimum amounts of the enabled free shipping methods that need one (tested in tests/run.php).
+ *
+ * @param array $zones Each with a 'shipping_methods' list, as WC_Shipping_Zones::get_zones() returns.
+ * @return float[]
+ */
+function ttrp_thresholds_from_zones( array $zones ) {
     $thresholds = array();
-
-    $zones   = WC_Shipping_Zones::get_zones();
-    $zones[] = array( 'shipping_methods' => ( new WC_Shipping_Zone( 0 ) )->get_shipping_methods() );
-
     foreach ( $zones as $zone ) {
         if ( empty( $zone['shipping_methods'] ) ) {
             continue;
@@ -451,8 +448,19 @@ function ttrp_free_shipping_threshold() {
             }
         }
     }
+    return $thresholds;
+}
 
-    $thresholds       = apply_filters( 'ttrp_free_shipping_thresholds', $thresholds );
+function ttrp_free_shipping_threshold() {
+    static $cached_threshold = null;
+    if ( $cached_threshold !== null ) {
+        return $cached_threshold;
+    }
+
+    $zones   = WC_Shipping_Zones::get_zones();
+    $zones[] = array( 'shipping_methods' => ( new WC_Shipping_Zone( 0 ) )->get_shipping_methods() );
+
+    $thresholds       = apply_filters( 'ttrp_free_shipping_thresholds', ttrp_thresholds_from_zones( $zones ) );
     $cached_threshold = ! empty( $thresholds ) ? min( $thresholds ) : 0;
 
     return $cached_threshold;
